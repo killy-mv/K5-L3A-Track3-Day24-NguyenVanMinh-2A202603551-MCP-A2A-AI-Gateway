@@ -110,7 +110,26 @@ ChatGPT hỗ trợ khảo sát repository, triển khai workflow và thiết k�
 
 ## 6. Bonus
 
-Chưa triển khai bonus trong phạm vi CP5.
+### 6.1 MCP Apps — case-review
+
+Code: advanced/mcp_apps; cách chạy: [advanced/README.md](../../advanced/README.md).
+Tool review_case gắn UI resource ui://case-review/review.html; flag_case visibility app, list_cases và list_flagged. Host local dùng Client in-process và iframe sandbox, JSON-RPC postMessage; UI hiển thị assessment, refund, parties, conflicts, timeline, evidence linkage. Không gọi Evidence Gateway từ review server. Test kiểm metadata, MIME, ref không liên kết, traversal và idempotency; output không đổi.
+
+Demo Chrome: duyệt 001 (canceled_order_paid), 007 (insufficient_evidence), 021 (late_delivery_logistics), đánh dấu 021 với DATA_CONFLICT hai lần; review/flags.jsonl có đúng một dòng, không thay đổi outputs. Host demo tự viết, không thử trên host bên thứ ba.
+
+![Case 001](../../advanced/screenshots/mcp-review-001.png)
+![Case 007](../../advanced/screenshots/mcp-review-007.png)
+![Case 021 và flag](../../advanced/screenshots/mcp-review-021.png)
+
+### 6.2 AG-UI — timeline và chat
+
+Code: advanced/ag_ui; cách chạy trong [advanced/README.md](../../advanced/README.md). ObservingGateway/ObservingTrace bọc workflow không sửa solve_case, stream EventEncoder SSE, state snapshot/delta, tool, step và text events. Chat theo threadId chỉ dùng output, không gọi tool. Test kiểm event ordering, replay patch status done, case_id, timeline, chat không gọi tool và RUN_ERROR khi solver lỗi.
+
+Demo Chrome với MCP server fault=0.05: case 021 có 5 logical tool calls, 1 retry, run hoàn tất, chat trả 14,10 BRL khi hỏi số tiền hoàn. Đây là demo riêng, không ghi thêm runs.csv; trace demo nằm ở traces/agui-trace.jsonl.
+
+![AG-UI timeline và chat](../../advanced/screenshots/agui-retry-chat.png)
+
+Hai bài bonus: 2 test functions PASS (nhiều assertion protocol và nghiệp vụ); Ruff PASS. Ảnh chụp trình duyệt thật, không dựng ảnh. Không thay đổi workflow SHA hoặc submission ZIP của CP5. Điểm bonus cuối cùng do coach chấm.
 
 ## 7. Kiểm tra và đóng gói
 
